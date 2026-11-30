@@ -65,25 +65,34 @@ export function calcAsistPctGrupo2Area2(asists) {
 // tienen dos clases el mismo día: una de 2 horas (checkType inicio/fin, 2:00pm
 // a 3:40pm) y una de 1 hora (checkType único, 4:00pm a 5:00pm) — se cuentan
 // como dos días distintos. Un viernes de 2h solo cuenta como asistido si el
-// alumno tiene inicio Y fin presente/justificado. El 2026-10-24 (sábado) fue
-// una reposición normal de clase con inicio y fin, sin sesión única aparte.
-// El denominador son los 18 días fijos de abajo.
+// alumno tiene inicio Y fin presente/justificado (salvo que ese checkType
+// nunca se haya abierto ese día para todo el grupo, en cuyo caso ese día no
+// entra al calendario, o que "fin" nunca se haya abierto, en cuyo caso basta
+// con "inicio"). El 2026-10-24 (sábado) fue una reposición normal de clase
+// con inicio y fin, sin sesión única aparte.
 // =============================================================================
 
 const JUEVES_GRUPO2_AREA3  = ['2026-10-22', '2026-10-29', '2026-11-12', '2026-11-19', '2026-11-26'];
 const VIERNES_GRUPO2_AREA3 = ['2026-10-23', '2026-10-30', '2026-11-06', '2026-11-13', '2026-11-20', '2026-11-27'];
 const SABADO_REPOSICION_GRUPO2_AREA3 = '2026-10-24';
 
+// Viernes donde la sesión de 1h (único) nunca se abrió para todo el grupo.
+const SIN_CLASE_1H_AREA3 = new Set(['2026-11-06', '2026-11-13', '2026-11-27']);
+// Viernes donde el check de "fin" nunca se abrió (basta con "inicio").
+const SIN_FIN_AREA3 = new Set(['2026-11-13']);
+
 const FECHAS_CLASE_GRUPO2_AREA3 = [
   ...JUEVES_GRUPO2_AREA3,
   ...VIERNES_GRUPO2_AREA3.map(f => f + '-2h'),
-  ...VIERNES_GRUPO2_AREA3.map(f => f + '-1h'),
+  ...VIERNES_GRUPO2_AREA3.filter(f => !SIN_CLASE_1H_AREA3.has(f)).map(f => f + '-1h'),
   SABADO_REPOSICION_GRUPO2_AREA3,
 ];
 
-const tieneInicioYFin = recs =>
-  recs.some(a => a.checkType === 'inicio' && esPresenteOJustificado(a)) &&
-  recs.some(a => a.checkType === 'fin'    && esPresenteOJustificado(a));
+const tieneInicioYFin = (recs, f) => {
+  const tieneInicio = recs.some(a => a.checkType === 'inicio' && esPresenteOJustificado(a));
+  const tieneFin    = recs.some(a => a.checkType === 'fin'    && esPresenteOJustificado(a));
+  return SIN_FIN_AREA3.has(f) ? tieneInicio : (tieneInicio && tieneFin);
+};
 
 // asists: registros de asistencia de Área 3 de un alumno de Grupo 2 (ya
 // filtrados por área). Retorna el porcentaje (0-100) o null si no hay registros.
@@ -100,13 +109,15 @@ export function calcAsistPctGrupo2Area3(asists) {
   for (const f of VIERNES_GRUPO2_AREA3) {
     const recs = asists.filter(a => a.fecha === f);
 
-    if (tieneInicioYFin(recs)) diasValidos++;
+    if (tieneInicioYFin(recs, f)) diasValidos++;
 
-    const tieneUnico = recs.some(a => a.checkType === 'unico' && esPresenteOJustificado(a));
-    if (tieneUnico) diasValidos++;
+    if (!SIN_CLASE_1H_AREA3.has(f)) {
+      const tieneUnico = recs.some(a => a.checkType === 'unico' && esPresenteOJustificado(a));
+      if (tieneUnico) diasValidos++;
+    }
   }
 
-  if (tieneInicioYFin(asists.filter(a => a.fecha === SABADO_REPOSICION_GRUPO2_AREA3))) diasValidos++;
+  if (tieneInicioYFin(asists.filter(a => a.fecha === SABADO_REPOSICION_GRUPO2_AREA3), null)) diasValidos++;
 
   return Math.round((diasValidos / FECHAS_CLASE_GRUPO2_AREA3.length) * 100);
 }

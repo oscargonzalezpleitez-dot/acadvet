@@ -508,8 +508,10 @@ async function syncAttendees(asistentes) {
     }
 
     try {
-      // Tardío sigue contando como presente en el expediente
-      await applyQRAsistencia(alumnoId, _s.materiaId, a.id, {
+      // El id de expediente incluye la sesión (no solo checkType+carné) para
+      // que una marcación de una fecha nunca pise la de otra fecha anterior
+      // con el mismo checkType.
+      await applyQRAsistencia(alumnoId, _s.materiaId, `${_s.id}_${a.id}`, {
         fecha:     localDate(a.ts),
         estado:    'presente',
         checkType: a.checkType ?? 'unico',
