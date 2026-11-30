@@ -17,7 +17,7 @@ import {
 import { openModal, closeModal, showToast } from '../ui.js';
 import { navigate } from '../router.js';
 import { MATERIA_GRUPO3_BACTERIO_ID, calcAsistPctGrupo3 } from '../asistencia-grupo3.js';
-import { MATERIA_GRUPO2_BACTERIO_ID, calcAsistPctGrupo2Area2 } from '../asistencia-grupo2.js';
+import { MATERIA_GRUPO2_BACTERIO_ID, calcAsistPctGrupo2Area2, calcAsistPctGrupo2Area3 } from '../asistencia-grupo2.js';
 
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
@@ -1597,6 +1597,7 @@ function calcAsistSummary(asists, areaNum) {
     : 0;
   if (_materiaId === MATERIA_GRUPO3_BACTERIO_ID) pct = calcAsistPctGrupo3(asists) ?? 0;
   if (_materiaId === MATERIA_GRUPO2_BACTERIO_ID && areaNum === 2) pct = calcAsistPctGrupo2Area2(asists) ?? 0;
+  if (_materiaId === MATERIA_GRUPO2_BACTERIO_ID && areaNum === 3) pct = calcAsistPctGrupo2Area3(asists) ?? 0;
   return { total, presentes, justificados, ausentes, pct };
 }
 

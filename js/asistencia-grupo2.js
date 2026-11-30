@@ -59,3 +59,54 @@ export function calcAsistPctGrupo2Area2(asists) {
 
   return Math.round((diasValidos / FECHAS_CLASE_GRUPO2_AREA2.length) * 100);
 }
+
+// =============================================================================
+// Área 3 del Grupo 2 de Bacteriología y Micología (Ciclo II 2026). Los viernes
+// tienen dos clases el mismo día: una de 2 horas (checkType inicio/fin, 2:00pm
+// a 3:40pm) y una de 1 hora (checkType único, 4:00pm a 5:00pm) — se cuentan
+// como dos días distintos. Un viernes de 2h solo cuenta como asistido si el
+// alumno tiene inicio Y fin presente/justificado. El 2026-10-24 (sábado) fue
+// una reposición normal de clase con inicio y fin, sin sesión única aparte.
+// El denominador son los 18 días fijos de abajo.
+// =============================================================================
+
+const JUEVES_GRUPO2_AREA3  = ['2026-10-22', '2026-10-29', '2026-11-12', '2026-11-19', '2026-11-26'];
+const VIERNES_GRUPO2_AREA3 = ['2026-10-23', '2026-10-30', '2026-11-06', '2026-11-13', '2026-11-20', '2026-11-27'];
+const SABADO_REPOSICION_GRUPO2_AREA3 = '2026-10-24';
+
+const FECHAS_CLASE_GRUPO2_AREA3 = [
+  ...JUEVES_GRUPO2_AREA3,
+  ...VIERNES_GRUPO2_AREA3.map(f => f + '-2h'),
+  ...VIERNES_GRUPO2_AREA3.map(f => f + '-1h'),
+  SABADO_REPOSICION_GRUPO2_AREA3,
+];
+
+const tieneInicioYFin = recs =>
+  recs.some(a => a.checkType === 'inicio' && esPresenteOJustificado(a)) &&
+  recs.some(a => a.checkType === 'fin'    && esPresenteOJustificado(a));
+
+// asists: registros de asistencia de Área 3 de un alumno de Grupo 2 (ya
+// filtrados por área). Retorna el porcentaje (0-100) o null si no hay registros.
+export function calcAsistPctGrupo2Area3(asists) {
+  if (!asists.length) return null;
+
+  let diasValidos = 0;
+
+  for (const fecha of JUEVES_GRUPO2_AREA3) {
+    const recs = asists.filter(a => a.fecha === fecha);
+    if (recs.some(esPresenteOJustificado)) diasValidos++;
+  }
+
+  for (const f of VIERNES_GRUPO2_AREA3) {
+    const recs = asists.filter(a => a.fecha === f);
+
+    if (tieneInicioYFin(recs)) diasValidos++;
+
+    const tieneUnico = recs.some(a => a.checkType === 'unico' && esPresenteOJustificado(a));
+    if (tieneUnico) diasValidos++;
+  }
+
+  if (tieneInicioYFin(asists.filter(a => a.fecha === SABADO_REPOSICION_GRUPO2_AREA3))) diasValidos++;
+
+  return Math.round((diasValidos / FECHAS_CLASE_GRUPO2_AREA3.length) * 100);
+}
