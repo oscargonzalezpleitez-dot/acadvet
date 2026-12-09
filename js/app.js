@@ -216,6 +216,9 @@ async function refreshSolicitudesBadge() {
 // Los cambios posteriores ya se mantienen solos (ver syncAlumnoLookup en db.js).
 const LOOKUP_BACKFILL_FLAG = 'acadvet_lookup_synced_v1';
 function ensureAlumnoLookupBackfill() {
+  // Solo el docente reconstruye el índice: el EPS no tiene permiso de
+  // escritura general sobre alumno_lookup (solo al aprobar solicitudes).
+  if (sessionStorage.getItem('acadvet_auth') === 'eps') return;
   if (localStorage.getItem(LOOKUP_BACKFILL_FLAG)) return;
   backfillAlumnoLookup()
     .then(() => localStorage.setItem(LOOKUP_BACKFILL_FLAG, '1'))
