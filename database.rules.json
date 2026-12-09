@@ -9,12 +9,17 @@
         ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true)"
       },
       "informe_email_default": {
-        ".read":  "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+        ".read":  "auth != null && ((root.child('admins').child(auth.uid).val() === true) || (root.child('eps').child(auth.uid).val() === true))",
         ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true)"
       }
     },
 
     "login_lockout": {
+      ".read": false,
+      ".write": false
+    },
+
+    "eps": {
       ".read": false,
       ".write": false
     },
@@ -35,9 +40,10 @@
     },
 
     "alumnos": {
-      ".read":  "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+      ".read":  "auth != null && ((root.child('admins').child(auth.uid).val() === true) || (root.child('eps').child(auth.uid).val() === true))",
       ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true)",
       "$alumnoId": {
+        ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true) || (auth != null && (root.child('eps').child(auth.uid).val() === true) && !data.exists() && newData.exists() && newData.hasChildren(['nombre', 'carnet']) && !newData.hasChild('inscripciones') && !newData.hasChild('pushTokens'))",
 
         "nombre": {
           ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || (auth.token.email != null && auth.token.email == root.child('alumnos').child($alumnoId).child('email').val()))"
@@ -61,6 +67,7 @@
 
         "inscripciones": {
           "$materiaId": {
+            ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true) || (auth != null && (root.child('eps').child(auth.uid).val() === true) && !data.exists() && newData.exists() && newData.hasChild('inscrito_en') && newData.child('parciales').child('parcial_1').val() === null && newData.child('parciales').child('parcial_2').val() === null && newData.child('parciales').child('parcial_3').val() === null && !newData.hasChild('asistencias') && !newData.hasChild('quizzes') && !newData.hasChild('exposiciones') && !newData.hasChild('nota_diagnostico') && !newData.hasChild('tareas'))",
 
             "parciales": {
               ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || (auth.token.email != null && auth.token.email == root.child('alumnos').child($alumnoId).child('email').val()))",
@@ -71,6 +78,7 @@
             "asistencias": {
               ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || (auth.token.email != null && auth.token.email == root.child('alumnos').child($alumnoId).child('email').val()))",
               "$asistId": {
+                ".write": "(auth != null && (root.child('eps').child(auth.uid).val() === true) && !data.exists() && newData.exists() && newData.hasChildren(['fecha', 'estado']) && (newData.child('estado').val() === 'presente' || newData.child('estado').val() === 'tardio' || newData.child('estado').val() === 'justificado' || newData.child('estado').val() === 'ausente'))",
                 ".validate": "newData.hasChildren(['fecha', 'estado'])"
               }
             },
@@ -96,7 +104,7 @@
     },
 
     "alumno_observaciones": {
-      ".read":  "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+      ".read":  "auth != null && ((root.child('admins').child(auth.uid).val() === true) || (root.child('eps').child(auth.uid).val() === true))",
       ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true)",
       "$alumnoId": {
         "$materiaId": {
@@ -107,7 +115,7 @@
 
     "alumno_lookup": {
       ".read": "auth != null",
-      ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+      ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true) || (auth != null && (root.child('eps').child(auth.uid).val() === true) && newData.exists() && newData.hasChildren(['alumnoId', 'nombre']))",
       "$carnetKey": {
         ".validate": "newData.hasChildren(['alumnoId', 'nombre'])"
       }
@@ -116,11 +124,35 @@
     "qr_sessions": {
       ".read":  "auth != null",
       "$sessionId": {
-        ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true) || (auth != null && (root.child('eps').child(auth.uid).val() === true) && !data.exists() && newData.exists() && newData.hasChildren(['materiaId', 'token', 'active', 'startedAt', 'config']) && newData.child('active').val() === true)",
+        "active": {
+          ".write": "auth != null && (root.child('eps').child(auth.uid).val() === true) && newData.isBoolean()"
+        },
+        "stoppedAt": {
+          ".write": "auth != null && (root.child('eps').child(auth.uid).val() === true) && newData.isNumber()"
+        },
+        "token": {
+          ".write": "auth != null && (root.child('eps').child(auth.uid).val() === true) && newData.isString()"
+        },
+        "rotatedAt": {
+          ".write": "auth != null && (root.child('eps').child(auth.uid).val() === true) && newData.isNumber()"
+        },
+        "prevToken": {
+          ".write": "auth != null && (root.child('eps').child(auth.uid).val() === true) && newData.isString()"
+        },
+        "prevTokenExpiresAt": {
+          ".write": "auth != null && (root.child('eps').child(auth.uid).val() === true) && newData.isNumber()"
+        },
+        "duration": {
+          ".write": "auth != null && (root.child('eps').child(auth.uid).val() === true) && newData.isNumber()"
+        },
+        "config": {
+          ".write": "auth != null && (root.child('eps').child(auth.uid).val() === true) && newData.exists()"
+        },
         "asistentes": {
           "$asistenteId": {
-            ".write":    "auth != null && (!data.exists() || root.child('admins').child(auth.uid).val() === true)",
-            ".validate": "newData.hasChildren(['nombre', 'carnet', 'ts']) && ((root.child('admins').child(auth.uid).val() === true) || (root.child('qr_sessions').child($sessionId).child('active').val() === true && newData.child('ts').val() <= (now + 120000) && (newData.child('token').val() == root.child('qr_sessions').child($sessionId).child('token').val() || (root.child('qr_sessions').child($sessionId).child('prevToken').exists() && newData.child('token').val() == root.child('qr_sessions').child($sessionId).child('prevToken').val() && now <= root.child('qr_sessions').child($sessionId).child('prevTokenExpiresAt').val())) && (root.child('qr_sessions').child($sessionId).child('config').child('requireUsamEmail').val() != true || (newData.hasChild('email') && newData.child('email').val().matches(/^[^@\\s]+@usam\\.edu\\.sv$/)))))"
+            ".write":    "auth != null && (!data.exists() || root.child('admins').child(auth.uid).val() === true) || (auth != null && (root.child('eps').child(auth.uid).val() === true) && data.exists() && newData.exists() && newData.child('nombre').val() === data.child('nombre').val() && newData.child('carnet').val() === data.child('carnet').val() && newData.child('ts').val() === data.child('ts').val() && newData.child('alumnoId').isString())",
+            ".validate": "newData.hasChildren(['nombre', 'carnet', 'ts']) && ((root.child('admins').child(auth.uid).val() === true) || (root.child('eps').child(auth.uid).val() === true) || (root.child('qr_sessions').child($sessionId).child('active').val() === true && newData.child('ts').val() <= (now + 120000) && (newData.child('token').val() == root.child('qr_sessions').child($sessionId).child('token').val() || (root.child('qr_sessions').child($sessionId).child('prevToken').exists() && newData.child('token').val() == root.child('qr_sessions').child($sessionId).child('prevToken').val() && now <= root.child('qr_sessions').child($sessionId).child('prevTokenExpiresAt').val())) && (root.child('qr_sessions').child($sessionId).child('config').child('requireUsamEmail').val() != true || (newData.hasChild('email') && newData.child('email').val().matches(/^[^@\\s]+@usam\\.edu\\.sv$/)))))"
           }
         },
         "device_index": {
@@ -148,15 +180,15 @@
     "solicitudes_idx": {
       ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true)",
       "$carnetKey": {
-        ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true) || !data.exists())",
+        ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true) || !data.exists() || (auth != null && (root.child('eps').child(auth.uid).val() === true) && data.exists() && !newData.exists()))",
         ".validate": "newData.isBoolean()"
       }
     },
 
     "solicitudes_registro": {
-      ".read":  "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+      ".read":  "auth != null && ((root.child('admins').child(auth.uid).val() === true) || (root.child('eps').child(auth.uid).val() === true))",
       "$solicitudId": {
-        ".write":    "auth != null && ((root.child('admins').child(auth.uid).val() === true) || !data.exists())",
+        ".write":    "auth != null && ((root.child('admins').child(auth.uid).val() === true) || !data.exists() || ((auth != null && (root.child('eps').child(auth.uid).val() === true)) && data.exists() && newData.exists() && (newData.child('estado').val() === 'aprobando' || newData.child('estado').val() === 'aprobado' || newData.child('estado').val() === 'rechazado') && ((data.child('estado').val() === 'pendiente' && (newData.child('estado').val() === 'aprobando' || newData.child('estado').val() === 'rechazado')) || (data.child('estado').val() === 'aprobando' && (newData.child('estado').val() === 'aprobado' || newData.child('estado').val() === 'pendiente'))) && newData.child('nombre').val() === data.child('nombre').val() && newData.child('carnet').val() === data.child('carnet').val() && newData.child('email').val() === data.child('email').val() && newData.child('telefono').val() === data.child('telefono').val() && newData.child('fotoUrl').val() === data.child('fotoUrl').val() && newData.child('fotoB64').val() === data.child('fotoB64').val() && newData.child('materias').val() === data.child('materias').val() && newData.child('solicitadoEn').val() === data.child('solicitadoEn').val() && newData.child('fecha').val() === data.child('fecha').val() && newData.child('storagePath').val() === data.child('storagePath').val()))",
         ".validate": "newData.hasChildren(['nombre', 'carnet', 'email', 'materias'])",
         "nombre":   { ".validate": "newData.isString() && newData.val().length <= 200" },
         "carnet":   { ".validate": "newData.isString() && newData.val().length <= 40" },
@@ -209,7 +241,7 @@
     },
 
     "cuestionarios_resultados": {
-      ".read":  "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+      ".read":  "auth != null && ((root.child('admins').child(auth.uid).val() === true) || (root.child('eps').child(auth.uid).val() === true))",
       "$resultId": {
         ".write":    "auth != null && ((root.child('admins').child(auth.uid).val() === true) || !data.exists())",
         ".validate": "newData.hasChildren(['cuestionarioId', 'alumno'])"
@@ -217,7 +249,7 @@
     },
 
     "informes_semanales": {
-      ".read":  "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+      ".read":  "auth != null && ((root.child('admins').child(auth.uid).val() === true) || (root.child('eps').child(auth.uid).val() === true))",
       ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true)",
       "$informeId": {
         ".validate": "newData.hasChildren(['materiaId', 'semanaInicio', 'semanaFin', 'criterios'])"
@@ -233,7 +265,7 @@
     },
 
     "lab_report_submissions": {
-      ".read":  "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+      ".read":  "auth != null && ((root.child('admins').child(auth.uid).val() === true) || (root.child('eps').child(auth.uid).val() === true))",
       "$subId": {
         ".write":    "auth != null && ((root.child('admins').child(auth.uid).val() === true) || !data.exists())",
         ".validate": "newData.hasChildren(['templateId', 'alumno'])"
@@ -241,7 +273,7 @@
     },
 
     "lab_reports": {
-      ".read":  "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+      ".read":  "auth != null && ((root.child('admins').child(auth.uid).val() === true) || (root.child('eps').child(auth.uid).val() === true))",
       "$reportId": {
         ".write":    "auth != null && ((root.child('admins').child(auth.uid).val() === true) || !data.exists())",
         ".validate": "newData.hasChildren(['student_name', 'student_id', 'tipo_preparacion', 'timestamp', 'foto_url'])"
@@ -259,7 +291,7 @@
     },
 
     "presencia_alumnos": {
-      ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+      ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true) || (root.child('eps').child(auth.uid).val() === true))",
       "$alumnoId": {
         ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (auth.token.email != null && auth.token.email == root.child('alumnos').child($alumnoId).child('email').val()))",
         ".validate": "newData.hasChildren(['nombre', 'carnet', 'desde'])"
@@ -279,12 +311,12 @@
     },
 
     "parciales_borrador": {
-      ".read":  "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+      ".read":  "auth != null && ((root.child('admins').child(auth.uid).val() === true) || (root.child('eps').child(auth.uid).val() === true))",
       ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true)"
     },
 
     "parciales_rubricas": {
-      ".read":  "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+      ".read":  "auth != null && ((root.child('admins').child(auth.uid).val() === true) || (root.child('eps').child(auth.uid).val() === true))",
       ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true)",
       "$materiaId": {
         "$parcialId": {
@@ -294,7 +326,7 @@
     },
 
     "parciales_revision": {
-      ".read":  "auth != null && (root.child('admins').child(auth.uid).val() === true)",
+      ".read":  "auth != null && ((root.child('admins').child(auth.uid).val() === true) || (root.child('eps').child(auth.uid).val() === true))",
       ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true)",
       "$materiaId": {
         "$parcialId": {
