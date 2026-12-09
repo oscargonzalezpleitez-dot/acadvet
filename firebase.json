@@ -29,7 +29,8 @@
       "CONSTITUTION.md",
       "TASKS.md",
       "DEPLOY.md",
-      "SETUP_FIREBASE_AUTH.md"
+      "SETUP_FIREBASE_AUTH.md",
+      "CONTEXTO_PROYECTO.md"
     ],
     "headers": [
       {
