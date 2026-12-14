@@ -492,7 +492,7 @@ function snapToArray(s) {
 // presente/justificado, el día completo cuenta como asistido.
 function calcAsistPct(asists, areaNum, materiaId) {
   if (materiaId === MATERIA_GRUPO3_BACTERIO_ID) {
-    return calcAsistPctGrupo3(asists.filter(a => Number(a.area ?? 1) === areaNum));
+    return calcAsistPctGrupo3(asists.filter(a => Number(a.area ?? 1) === areaNum), areaNum);
   }
   if (materiaId === MATERIA_GRUPO2_BACTERIO_ID && areaNum === 2) {
     return calcAsistPctGrupo2Area2(asists.filter(a => Number(a.area ?? 1) === areaNum));

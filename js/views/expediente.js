@@ -1595,7 +1595,7 @@ function calcAsistSummary(asists, areaNum) {
   let pct = total > 0
     ? Math.round(((presentes + justificados) / total) * 100)
     : 0;
-  if (_materiaId === MATERIA_GRUPO3_BACTERIO_ID) pct = calcAsistPctGrupo3(asists) ?? 0;
+  if (_materiaId === MATERIA_GRUPO3_BACTERIO_ID) pct = calcAsistPctGrupo3(asists, areaNum) ?? 0;
   if (_materiaId === MATERIA_GRUPO2_BACTERIO_ID && areaNum === 2) pct = calcAsistPctGrupo2Area2(asists) ?? 0;
   if (_materiaId === MATERIA_GRUPO2_BACTERIO_ID && areaNum === 3) pct = calcAsistPctGrupo2Area3(asists) ?? 0;
   return { total, presentes, justificados, ausentes, pct };

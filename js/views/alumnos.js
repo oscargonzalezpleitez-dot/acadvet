@@ -664,7 +664,7 @@ function calcAlumnoStats(insc) {
   // Se calcula por separado para cada área (1/2/3).
   const asistPctArea = areaNum => {
     if (_materiaId === MATERIA_GRUPO3_BACTERIO_ID) {
-      return calcAsistPctGrupo3(asists.filter(a => Number(a.area ?? 1) === areaNum));
+      return calcAsistPctGrupo3(asists.filter(a => Number(a.area ?? 1) === areaNum), areaNum);
     }
     if (_materiaId === MATERIA_GRUPO2_BACTERIO_ID && areaNum === 2) {
       return calcAsistPctGrupo2Area2(asists.filter(a => Number(a.area ?? 1) === areaNum));
